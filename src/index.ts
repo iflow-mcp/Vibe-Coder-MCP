@@ -168,23 +168,12 @@ async function main(mcpServer: import("@modelcontextprotocol/sdk/server/mcp.js")
       // Set environment variable to indicate stdio transport is being used
       process.env.MCP_TRANSPORT = 'stdio';
 
-      // Override console methods to prevent stdout contamination in stdio mode
-      // Redirect all console output to stderr when using stdio transport
-      console.log = (...args: unknown[]) => process.stderr.write(args.join(' ') + '\n');
-      console.info = (...args: unknown[]) => process.stderr.write('[INFO] ' + args.join(' ') + '\n');
-      console.warn = (...args: unknown[]) => process.stderr.write('[WARN] ' + args.join(' ') + '\n');
-      console.error = (...args: unknown[]) => process.stderr.write('[ERROR] ' + args.join(' ') + '\n');
-
       // Use stdio transport with session ID
       const stdioSessionId = 'stdio-session';
       const transport = new StdioServerTransport();
 
-      // Log the session ID (this will now go to stderr due to our logger fix)
-      logger.info({ sessionId: stdioSessionId }, 'Initialized stdio transport with session ID');
-
       // We'll pass the session ID and transport type in the context when handling messages
       await mcpServer.connect(transport); // Use mcpServer
-      logger.info('Vibe Coder MCP server running on stdio');
     }
   } catch (error) {
     logger.fatal({ err: error }, 'Server error');
